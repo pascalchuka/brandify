@@ -1,2 +1,2 @@
 # brandify
-influencer brand matching system
+a software to help both brands and influencers match efficiently
