@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Campaign card builder | Brandify</title>
+<style>
+*{box-sizing:border-box;margin:0}
+body{font:16px/1.5 Arial,sans-serif;background:#190822;color:#fff;padding:20px}
+a{color:#ffb000}
+main{max-width:980px;margin:16px auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:32px;align-items:start}
+h1{font-size:2rem;line-height:1.15}
+canvas{width:100%;border-radius:24px;box-shadow:0 20px 50px #0009}
+fieldset{border:0;margin-top:18px}
+legend,label{font-weight:bold;display:block;margin-bottom:8px}
+input{width:100%;font-size:16px;padding:12px 16px;border-radius:12px;border:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+button{font:bold 15px Arial;padding:10px 16px;border-radius:30px;border:2px solid #fff5;background:none;color:#fff;cursor:pointer}
+button[aria-pressed="true"],.main{background:#ffb000;border-color:#ffb000;color:#190822}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+#note{min-height:1.5em;margin-top:10px;color:#ffb000}
+</style>
+</head>
+<body>
+<a href="index.html">← Brandify home</a>
+<main>
+  <section>
+    <h1>Build your “Creator Wanted” card</h1>
+    <fieldset><label for="brand">Brand name</label><input id="brand" maxlength="28" placeholder="e.g. Mama Ada’s Kitchen"></fieldset>
+    <fieldset><label for="product">What are you promoting?</label><input id="product" maxlength="36" placeholder="e.g. our new jollof box"></fieldset>
+    <div id="choices"></div>
+    <div class="actions">
+      <button class="main" id="send">Send to Brandify</button>
+      <button id="save">Save card</button>
+      <button id="style">🎨 New colours</button>
+    </div>
+    <p id="note" aria-live="polite"></p>
+  </section>
+  <canvas id="card" width="1080" height="1350" role="img" aria-label="Preview of your campaign card"></canvas>
+</main>
+<script>
+// Put your WhatsApp number here: 234 then the number without the first 0
+const NUMBER = "2349123954751";
+
+const options = {
+  "Creator type": ["Food","Fashion","Beauty","Tech","Comedy","Lifestyle"],
+  "City": ["Port Harcourt","Lagos","Abuja","Anywhere"],
+  "Budget": ["Under ₦50k","₦50k–₦200k","Over ₦200k","Let’s talk"],
+  "Job": ["1 video","3 posts","Status shout-out","Event visit"]
+};
+const icons = {Food:"🍲",Fashion:"👗",Beauty:"💄",Tech:"📱",Comedy:"😂",Lifestyle:"✨"};
+const themes = [["#ffb000","#2b0f3a","#ff5a5f"],["#ff7a6b","#1c1147","#fff0c7"],["#7ee0c3","#10302b","#ffb000"],["#c9a7ff","#240b4a","#ffef5e"]];
+const pick = {}, $ = id => document.getElementById(id);
+let theme = 0;
+
+Object.entries(options).forEach(([name, list]) => {
+  pick[name] = list[0];
+  const set = document.createElement("fieldset");
+  set.innerHTML = "<legend>" + name + "</legend><div class='chips'></div>";
+  list.forEach((value, i) => {
+    const b = document.createElement("button");
+    b.textContent = value;
+    b.setAttribute("aria-pressed", i === 0);
+    b.onclick = () => {
+      pick[name] = value;
+      [...b.parentNode.children].forEach(x => x.setAttribute("aria-pressed", x === b));
+      draw();
+    };
+    set.lastChild.appendChild(b);
+  });
+  $("choices").appendChild(set);
+});
+
+const ctx = $("card").getContext("2d");
+function text(value, x, y, size, colour, width = 920) {
+  ctx.fillStyle = colour;
+  ctx.textAlign = "center";
+  do ctx.font = "900 " + size + "px Arial";
+  while (ctx.measureText(value).width > width && --size > 20);
+  ctx.fillText(value, x, y);
+}
+function circle(x, y, r, colour) {
+  ctx.fillStyle = colour;
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.fill();
+}
+function draw() {
+  const [bg, ink, pop] = themes[theme];
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, 1080, 1350);
+  // sunburst behind the icon
+  ctx.fillStyle = "#ffffff40";
+  for (let i = 0; i < 16; i++) {
+    ctx.beginPath();
+    ctx.moveTo(540, 500);
+    ctx.arc(540, 500, 900, i * Math.PI / 8, i * Math.PI / 8 + Math.PI / 16);
+    ctx.fill();
+  }
+  text("CREATOR", 540, 180, 170, ink);
+  text("WANTED", 540, 345, 190, ink);
+  circle(540, 510, 135, pop);
+  text(icons[pick["Creator type"]], 540, 558, 140, ink);
+  text($("brand").value || "Your brand", 540, 745, 86, ink);
+  text("needs a " + pick["Creator type"].toLowerCase() + " creator for", 540, 815, 42, ink);
+  text($("product").value || "something exciting", 540, 885, 54, ink);
+  // ticket stub
+  ctx.fillStyle = ink;
+  ctx.fillRect(60, 945, 960, 330);
+  circle(60, 1110, 40, bg);
+  circle(1020, 1110, 40, bg);
+  text("📍 " + pick.City, 310, 1035, 42, "#fff", 420);
+  text("🎬 " + pick.Job, 770, 1035, 42, "#fff", 420);
+  text(pick.Budget, 540, 1160, 90, bg);
+  text("Apply through BRANDIFY", 540, 1235, 36, "#fff");
+}
+
+function ready() {
+  const ok = $("brand").value.trim() && $("product").value.trim();
+  $("note").textContent = ok ? "" : "Add your brand name and what you’re promoting first.";
+  return ok;
+}
+$("brand").oninput = $("product").oninput = draw;
+$("style").onclick = () => { theme = (theme + 1) % themes.length; draw(); };
+$("save").onclick = () => {
+  if (!ready()) return;
+  const link = document.createElement("a");
+  link.download = "creator-wanted.png";
+  link.href = $("card").toDataURL("image/png");
+  link.click();
+  $("note").textContent = "Card saved! Check your Downloads folder.";
+};
+$("send").onclick = () => {
+  if (!ready()) return;
+  const lines = Object.entries(pick).map(([k, v]) => k + ": " + v);
+  const message = ["Hi Brandify, I need a creator.", "Brand: " + $("brand").value.trim(), "Promoting: " + $("product").value.trim(), ...lines].join("\n");
+  window.open("https://wa.me/" + NUMBER + "?text=" + encodeURIComponent(message), "_blank");
+};
+draw();
+</script>
+</body>
+</html>

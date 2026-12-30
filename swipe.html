@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Swipe creators | Brandify</title>
+<style>
+*{box-sizing:border-box;margin:0}
+body{font:17px/1.5 Arial,sans-serif;background:#ffb000;color:#2b0f3a;min-height:100vh;padding:20px;text-align:center}
+main{max-width:380px;margin:auto}
+a{color:#2b0f3a}
+h1{font-size:1.7rem;margin:12px 0 4px}
+#card{background:#fffdf8;border-radius:28px;margin:18px 0;overflow:hidden;touch-action:pan-y;user-select:none;cursor:grab;box-shadow:8px 8px 0 #2b0f3a}
+.top{font-size:90px;padding:28px;color:#fff}
+.info{padding:20px}
+.info h2{font-size:1.5rem}
+button,.go{font:bold 17px Arial;padding:14px 26px;border:0;border-radius:30px;margin:6px;cursor:pointer;background:#fffdf8;color:#2b0f3a;text-decoration:none;display:inline-block}
+.yes,.go{background:#2b0f3a;color:#fff}
+</style>
+</head>
+<body>
+<main>
+  <a href="index.html">← Brandify home</a>
+  <h1>Find your creator</h1>
+  <p>Swipe right to shortlist, left to skip. <strong>Sample profiles only.</strong></p>
+  <div id="card" aria-live="polite"></div>
+  <div id="actions"></div>
+</main>
+<script>
+// Put your WhatsApp number here: 234 then the number without the first 0
+const NUMBER = "234XXXXXXXXXX";
+
+// Made-up creators for testing. Replace with real ones who have agreed to be listed.
+const creators = [
+  ["Sample: Chef Tobi","🍲","#c2410c","Food","Lagos","18k","₦60k"],
+  ["Sample: Amara Styles","👗","#a21caf","Fashion","Port Harcourt","12k","₦45k"],
+  ["Sample: Glow by Zee","💄","#be123c","Beauty","Abuja","35k","₦90k"],
+  ["Sample: Tech Emeka","📱","#1d4ed8","Tech","Lagos","52k","₦150k"],
+  ["Sample: Laugh with Bayo","😂","#087f70","Comedy","Ibadan","110k","₦250k"]
+];
+const card = document.getElementById("card");
+const actions = document.getElementById("actions");
+let i = 0, picks = [], startX = null;
+
+function add(parent, tag, text, className) {
+  const el = document.createElement(tag);
+  el.textContent = text;
+  if (className) el.className = className;
+  parent.appendChild(el);
+  return el;
+}
+function show() {
+  card.innerHTML = actions.innerHTML = "";
+  card.style.transform = "";
+  const c = creators[i];
+  if (!c) return finish();
+  const [name, icon, colour, niche, city, followers, rate] = c;
+  add(card, "div", icon, "top").style.background = colour;
+  const info = add(card, "div", "", "info");
+  add(info, "h2", name);
+  add(info, "p", niche + " · " + city);
+  add(info, "p", followers + " followers · from " + rate);
+  add(actions, "button", "✕ Skip").onclick = () => choose(false);
+  add(actions, "button", "♥ Shortlist", "yes").onclick = () => choose(true);
+}
+function choose(liked) {
+  if (liked) picks.push(creators[i][0]);
+  i++;
+  show();
+}
+function finish() {
+  const info = add(card, "div", "", "info");
+  add(info, "h2", "Your shortlist");
+  add(info, "p", picks.join(", ") || "No one yet.");
+  if (picks.length) {
+    const link = add(actions, "a", "Request on WhatsApp", "go");
+    link.target = "_blank";
+    link.href = "https://wa.me/" + NUMBER + "?text=" +
+      encodeURIComponent("TEST: Hi Brandify, I shortlisted: " + picks.join(", "));
+  }
+  add(actions, "button", "Start again").onclick = () => { i = 0; picks = []; show(); };
+}
+card.onpointerdown = e => { if (creators[i]) { startX = e.clientX; card.setPointerCapture(e.pointerId); } };
+card.onpointermove = e => {
+  if (startX === null) return;
+  const x = e.clientX - startX;
+  card.style.transform = "translateX(" + x + "px) rotate(" + x / 20 + "deg)";
+};
+card.onpointerup = e => {
+  if (startX === null) return;
+  const x = e.clientX - startX;
+  startX = null;
+  if (Math.abs(x) > 90) choose(x > 0);
+  else card.style.transform = "";
+};
+card.onpointercancel = () => { startX = null; card.style.transform = ""; };
+show();
+</script>
+</body>
+</html>

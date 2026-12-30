@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Find your creator | Brandify</title>
+<style>
+*{box-sizing:border-box;margin:0}
+body{font:17px/1.5 Arial,sans-serif;background:#2b0f3a;color:#fff;min-height:100vh;padding:24px}
+main{max-width:640px;margin:auto}
+a{color:#ffb000}
+#bar{height:10px;background:#ffffff33;border-radius:9px;margin:24px 0;overflow:hidden}
+#fill{height:100%;background:#ffb000;transition:width .3s}
+h1{font-size:2rem;line-height:1.15;margin-bottom:24px}
+#cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:14px}
+.card{font:bold 18px Arial;padding:28px 12px;border:0;border-radius:20px;background:#fffdf8;color:#2b0f3a;cursor:pointer;transition:transform .15s}
+.card span{display:block;font-size:44px;margin-bottom:8px}
+.card:hover{transform:translateY(-5px);background:#d9f3ee}
+.result{grid-column:1/-1;background:#ffb000;color:#2b0f3a;padding:28px;border-radius:24px;font-size:1.2rem}
+.go{grid-column:1/-1;text-align:center;text-decoration:none;background:#ff7a6b;color:#2b0f3a;padding:18px}
+</style>
+</head>
+<body>
+<main>
+  <a href="index.html">← Brandify home</a>
+  <div id="bar"><div id="fill"></div></div>
+  <h1 id="question" aria-live="polite"></h1>
+  <div id="cards"></div>
+</main>
+<script>
+// Put your WhatsApp number here: 234 then the number without the first 0
+const NUMBER = "2349123954751";
+
+const steps = [
+  ["Niche", "What do you sell?", ["🍲 Food","👗 Fashion","💄 Beauty","📱 Tech","🏠 Lifestyle","✨ Other"]],
+  ["City", "Where are your customers?", ["🌊 Lagos","🏛️ Abuja","🌴 Port Harcourt","🇳🇬 Anywhere"]],
+  ["Budget", "What’s your budget?", ["🌱 Under ₦50k","🚀 ₦50k–₦200k","👑 Over ₦200k","🤔 Not sure"]],
+  ["Goal", "What do you want most?", ["💰 More sales","👀 More people to know us","🎉 Launch something","📸 Good content"]]
+];
+const question = document.getElementById("question");
+const cards = document.getElementById("cards");
+let step = 0, picks = [];
+
+function add(tag, className, text) {
+  const el = document.createElement(tag);
+  el.className = className;
+  el.textContent = text;
+  cards.appendChild(el);
+  return el;
+}
+function show() {
+  cards.innerHTML = "";
+  document.getElementById("fill").style.width = (step / steps.length * 100) + "%";
+  if (step === steps.length) return finish();
+  const [label, title, options] = steps[step];
+  question.textContent = title;
+  options.forEach(option => {
+    const gap = option.indexOf(" ");
+    const name = option.slice(gap + 1);
+    const b = add("button", "card", name);
+    const icon = document.createElement("span");
+    icon.textContent = option.slice(0, gap);
+    b.prepend(icon);
+    b.onclick = () => { picks.push(label + ": " + name); step++; show(); };
+  });
+}
+function finish() {
+  question.textContent = "Here’s your creator wish list 🎯";
+  const box = add("div", "result", picks.join("\n"));
+  box.style.whiteSpace = "pre-line";
+  const link = add("a", "card go", "Match me on WhatsApp");
+  link.target = "_blank";
+  link.href = "https://wa.me/" + NUMBER + "?text=" +
+    encodeURIComponent("Hi Brandify, find me a creator.\n" + picks.join("\n"));
+  add("button", "card go", "Start again").onclick = () => { step = 0; picks = []; show(); };
+}
+show();
+</script>
+</body>
+</html>
